@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tamu PT.Combiphar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            padding: 20px;
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+
+        .background-img {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 50px auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .buku-tamu-section {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="submit"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        #buku-tamu-history {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        #view-history-btn {
+            background-color: rgb(24, 24, 92);
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #history-table th,
+        #history-table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #history-table th {
+            background-color: #f2f2f2;
+            text-align: center;
+        }
+
+        #history-table td {
+            text-align: center;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background-color: #007bff;
+            margin-right: 5px;
+        }
+
+        #edit-buku-tamu-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            z-index: 9999; /* Atur nilai z-index yang lebih tinggi */
+        }
+
+
+        #edit-buku-tamu-form-inner {
+            max-width: 100%;
+        }
+
+        #edit-buku-tamu-form input[type="text"],
+        #edit-buku-tamu-form input[type="tel"],
+        #edit-buku-tamu-form input[type="date"],
+        #edit-buku-tamu-form input[type="time"],
+        #edit-buku-tamu-form button {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #edit-buku-tamu-form button[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #edit-buku-tamu-form button[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        #edit-buku-tamu-form button[type="button"] {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #edit-buku-tamu-form button[type="button"]:hover {
+            background-color: #c82333;
+        }
+
+        #edit-buku-tamu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Atur warna latar belakang dengan opasitas */
+            z-index: 9998; /* Atur z-index yang lebih rendah daripada form edit */
+        }
+    </style>
+</head>
+<body>
+    <div class="background-img">
+        <div class="buku-tamu-section">
+            <form id="buku-tamu-form">
+                <h2>Buku Tamu</h2>
+                <h2>PT.Combiphar</h2>
+                <input type="text" id="name" placeholder="Name" required autocomplete="name">
+                <input type="text" id="identification" placeholder="Identification Number" required autocomplete="off">
+                <input type="text" id="vehicle" placeholder="Vehicle Number" autocomplete="off">
+                <input type="tel" id="phone" placeholder="Phone" required autocomplete="tel">
+                <input type="text" id="institution" placeholder="Institution" required autocomplete="organization">
+                <input type="text" id="purpose" placeholder="Purpose" required autocomplete="off">
+                <input type="text" id="meeting" placeholder="Meeting With" required autocomplete="name">
+                <input type="date" id="date" required autocomplete="on">
+                <input type="time" id="timeIn" placeholder="Time In" required autocomplete="on">
+                <input type="time" id="timeOut" placeholder="Time Out" autocomplete="on">
+                <input type="submit" value="Book Buku Tamu" id="submit-btn">
+            </form>
+            <button id="view-history-btn">View History</button>
+        </div>
+    </div>
+    <div id="buku-tamu-history" style="display: none;">
+        <h3>Buku Tamu History</h3>
+        <table id="history-table">
+            <thead>
+                <tr>
+                    <th>Buku Tamu ID</th>
+                    <th>Name</th>
+                    <th>Identification Number</th>
+                    <th>Vehicle Number</th>
+                    <th>Phone</th>
+                    <th>Institution</th>
+                    <th>Purpose</th>
+                    <th>Meeting With</th>
+                    <th>Date</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body">
+                <!-- Buku Tamu history rows will be dynamically added here -->
+            </tbody>
+        </table>
+        <button onclick="exportToExcel('history-table')">Export Table Data To Excel File</button>
+    </div>
+    <div id="edit-buku-tamu-form" style="display: none;">
+        <h3>Edit Buku Tamu</h3>
+        <form id="edit-buku-tamu-form-inner">
+            <input type="hidden" id="edit-buku-tamu-id">
+            <input type="text" id="edit-name" placeholder="Name" required>
+            <input type="text" id="edit-identification" placeholder="Identification Number" required>
+            <input type="text" id="edit-vehicle" placeholder="Vehicle Number" required>
+            <input type="tel" id="edit-phone" placeholder="Phone" required>
+            <input type="text" id="edit-institution" placeholder="Institution" required>
+            <input type="text" id="edit-purpose" placeholder="Purpose" required>
+            <input type="text" id="edit-meeting" placeholder="Meeting With" required>
+            <input type="date" id="edit-date" required>
+            <input type="time" id="edit-time-in" placeholder="Time In" required>
+            <input type="time" id="edit-time-out" placeholder="Time Out" required>
+            <button type="button" id="edit-buku-tamu-cancel">Cancel</button>
+            <button type="submit" id="edit-buku-tamu-submit">Save Changes</button>
+        </form>
+    </div>
+    <div id="edit-buku-tamu-overlay" style="display: none;"></div>
+    <script>
+        let historyVisible = false;
+    
+        function formatTime(timeString) {
+            // Split timeString to get hours and minutes
+            const [hours, minutes] = timeString.split(':').map(Number);
+
+            // Check if hours and minutes are valid
+            if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+                return "Invalid Time";
+            }
+
+            // Pad hours and minutes with leading zeros if needed
+            const formattedHours = hours < 10 ? '0' + hours : hours;
+            const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+
+            // Return formatted time string
+            return formattedHours + ':' + formattedMinutes;
+        }
+
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options); // Format tanggal dengan tahun, bulan, dan tanggal
+        }
+
+        async function getBukuTamu() {
+            const response = await fetch('http://localhost:3000/api/bukutamu');
+            if (!response.ok) {
+                throw new Error('Failed to fetch buku tamu data');
+            }
+            const data = await response.json();
+            return data.data;
+        }
+        
+        async function displayBukuTamu() {
+            const data = await getBukuTamu();
+            const tableBody = document.getElementById("history-table-body");
+            tableBody.innerHTML = ''; // Mengosongkan isi tabel sebelum menambahkan data baru
+
+            data.forEach((bukuTamu, index) => {
+                const newRow = tableBody.insertRow();
+                newRow.insertCell().innerHTML = index + 1; // Menggunakan nomor urutan sebagai ID baru
+                newRow.insertCell().innerHTML = bukuTamu.name;
+                newRow.insertCell().innerHTML = bukuTamu.identification_number;
+                newRow.insertCell().innerHTML = bukuTamu.vehicle_number;
+                newRow.insertCell().innerHTML = bukuTamu.phone;
+                newRow.insertCell().innerHTML = bukuTamu.institution;
+                newRow.insertCell().innerHTML = bukuTamu.purpose;
+                newRow.insertCell().innerHTML = bukuTamu.meeting_with;
+                newRow.insertCell().innerHTML = formatDate(bukuTamu.date);
+                newRow.insertCell().innerHTML = formatTime(bukuTamu.time_in);
+                newRow.insertCell().innerHTML = formatTime(bukuTamu.time_out);
+                const actionCell = newRow.insertCell();
+                actionCell.innerHTML = `<button class="edit-btn" onclick="editBukuTamu('${bukuTamu.bukutamu_id}')">Edit</button>`;
+                actionCell.innerHTML += `<button class="delete-btn" onclick="deleteBukuTamu('${bukuTamu.bukutamu_id}')">Delete</button>`;
+            });
+        }
+
+        function exportToExcel(tableID, filename = '') {
+            var tableSelect = document.getElementById(tableID);
+
+            // Membuat workbook dan worksheet dari data HTML menggunakan pustaka xlsx
+            var wb = XLSX.utils.table_to_book(tableSelect, { sheet: "Sheet1" });
+
+            // Mengonversi workbook ke array buffer
+            var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+            // Membuat blob dari array buffer
+            var blob = new Blob([wbout], { type: 'application/octet-stream' });
+
+            // Membuat URL untuk blob
+            var url = URL.createObjectURL(blob);
+
+            // Membuat link untuk mengunduh file
+            var downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = filename || 'export_excel_data.xlsx';
+
+            // Menambahkan link ke dokumen
+            document.body.appendChild(downloadLink);
+
+            // Klik link untuk mengunduh file
+            downloadLink.click();
+
+            // Hapus link setelah selesai
+            setTimeout(function () {
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(url);
+            }, 0);
+        }
+    
+        async function deleteBukuTamu(bukutamuId) {
+            // Check if bukutamuId is empty
+            if (!bukutamuId) {
+                alert("Buku Tamu ID cannot be empty.");
+                return;
+            }
+    
+            try {
+                const response = await fetch(`http://localhost:3000/api/bukutamu/${bukutamuId}`, {
+                    method: 'DELETE',
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to delete buku tamu');
+                }
+                alert("Buku Tamu with ID " + bukutamuId + " has been deleted successfully.");
+                // Update display after deletion
+                await displayBukuTamu();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to delete buku tamu');
+            }
+        }
+    
+    
+        async function editBukuTamu(bukutamuId) {
+            // Check if bukutamuId is empty
+            if (!bukutamuId) {
+                alert("Buku Tamu ID cannot be empty.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/bukutamu/${bukutamuId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch buku tamu data');
+                }
+                const data = await response.json();
+                const bukuTamu = data.data;
+
+                // Populate edit form with fetched buku tamu data
+                document.getElementById("edit-buku-tamu-id").value = bukuTamu.bukutamu_id;
+                document.getElementById("edit-name").value = bukuTamu.name;
+                document.getElementById("edit-identification").value = bukuTamu.identification_number;
+                document.getElementById("edit-vehicle").value = bukuTamu.vehicle_number;
+                document.getElementById("edit-phone").value = bukuTamu.phone;
+                document.getElementById("edit-institution").value = bukuTamu.institution;
+                document.getElementById("edit-purpose").value = bukuTamu.purpose;
+                document.getElementById("edit-meeting").value = bukuTamu.meeting_with;
+                document.getElementById("edit-date").value = bukuTamu.date;
+                document.getElementById("edit-time-in").value = bukuTamu.time_in;
+                document.getElementById("edit-time-out").value = bukuTamu.time_out;
+
+                // Show edit form
+                
+                document.getElementById("edit-buku-tamu-form").style.display = "block";
+                document.getElementById("edit-buku-tamu-overlay").style.display = "block";
+            } catch (error) {
+                console.error(error);
+                alert('Failed to fetch buku tamu data for editing');
+            }
+        }
+
+        // Tambahkan event listener untuk tombol cancel
+        document.getElementById("edit-buku-tamu-cancel").addEventListener("click", function () {
+            // Sembunyikan formulir ketika tombol cancel ditekan
+            hideEditForm();
+        });
+
+        // Tambahkan event listener untuk menutup formulir ketika tombol "esc" ditekan
+        document.addEventListener("keydown", function(event) {
+            // Periksa apakah tombol yang ditekan adalah tombol "esc" dengan kode 27
+            if (event.key === "Escape" || event.keyCode === 27) {
+                // Sembunyikan formulir ketika tombol "esc" ditekan
+                hideEditForm();
+            }
+        });
+
+        // Tambahkan event listener untuk menutup formulir ketika mengklik di luar area formulir
+        document.addEventListener("click", function(event) {
+            // Periksa apakah elemen yang diklik bukan bagian dari formulir
+            if (!event.target.closest("#edit-buku-tamu-form")) {
+                // Sembunyikan formulir jika klik dilakukan di luar area formulir
+                hideEditForm();
+            }
+        });
+
+        // Fungsi untuk menyembunyikan formulir
+        function hideEditForm() {
+            document.getElementById("edit-buku-tamu-form").style.display = "none";
+            document.getElementById("edit-buku-tamu-overlay").style.display = "none";
+        }
+
+
+        document.getElementById("edit-buku-tamu-form-inner").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            // Get data from edit form
+            const bukutamuId = document.getElementById("edit-buku-tamu-id").value;
+            const updatedBukuTamu = {
+                name: document.getElementById("edit-name").value,
+                identification_number: document.getElementById("edit-identification").value,
+                vehicle_number: document.getElementById("edit-vehicle").value,
+                phone: document.getElementById("edit-phone").value,
+                institution: document.getElementById("edit-institution").value,
+                purpose: document.getElementById("edit-purpose").value,
+                meeting_with: document.getElementById("edit-meeting").value,
+                date: document.getElementById("edit-date").value,
+                time_in: document.getElementById("edit-time-in").value,
+                time_out: document.getElementById("edit-time-out").value
+            };
+
+            // Send updated data to server
+            try {
+                const response = await fetch(`http://localhost:3000/api/bukutamu/${bukutamuId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedBukuTamu)
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to update buku tamu');
+                }
+                // Hide edit form
+                document.getElementById("edit-buku-tamu-form").style.display = "none";
+                alert('Buku Tamu successfully updated');
+                // Reload the page after successful update
+                location.reload();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to update buku tamu');
+            }
+        });
+
+        document.getElementById("buku-tamu-form").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            // Get user input
+            const name = document.getElementById("name").value;
+            const identification = document.getElementById("identification").value;
+            const vehicle = document.getElementById("vehicle").value;
+            const phone = document.getElementById("phone").value;
+            const institution = document.getElementById("institution").value;
+            const purpose = document.getElementById("purpose").value;
+            const meeting = document.getElementById("meeting").value;
+            const date = document.getElementById("date").value;
+            const timeIn = document.getElementById("timeIn").value;
+            const timeOut = document.getElementById("timeOut").value;
+
+            // POST Data to server
+            try {
+                const response = await fetch('http://localhost:3000/api/bukutamu', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        identification_number: identification,
+                        vehicle_number: vehicle,
+                        phone: phone,
+                        institution: institution,
+                        purpose: purpose,
+                        meeting_with: meeting,
+                        date: date,
+                        time_in: timeIn,
+                        time_out: timeOut
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to create buku tamu');
+                }
+                const data = await response.json();
+                const bukuTamuId = data.id; // Menggunakan ID buku tamu yang dikirimkan dari server
+                alert("Buku Tamu with ID " + bukuTamuId + " has been booked successfully.");
+                document.getElementById("buku-tamu-form").reset();
+                // Reload the page after successful addition
+                location.reload();
+                } catch (error) {
+                console.error(error);
+                alert('Failed to create buku tamu');
+                }
+
+
+            });
+
+        document.getElementById("view-history-btn").addEventListener("click", function () {
+            if (!historyVisible) {
+                document.getElementById("buku-tamu-history").style.display = "block";
+                // Tambahkan kode untuk menampilkan buku tamu history
+                displayBukuTamu();
+                historyVisible = true;
+            } else {
+                document.getElementById("buku-tamu-history").style.display = "none";
+                historyVisible = false;
+            }
+        });
+
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Izin PT.Combiphar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f1f1;
+            padding: 20px;
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+
+        .background-img {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 50px auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .izin-section {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="submit"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        input[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        #izin-history {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        #view-history-btn {
+            background-color: rgb(24, 24, 92);
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        #history-table th,
+        #history-table td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #history-table th {
+            background-color: #f2f2f2;
+            text-align: center;
+        }
+
+        #history-table td {
+            text-align: center;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background-color: #007bff;
+            margin-right: 5px;
+        }
+
+        #edit-izin-form {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 400px;
+            z-index: 9999; /* Atur nilai z-index yang lebih tinggi */
+        }
+
+        #edit-izin-form-inner {
+            max-width: 100%;
+        }
+
+        #edit-izin-form input[type="text"],
+        #edit-izin-form input[type="tel"],
+        #edit-izin-form input[type="date"],
+        #edit-izin-form input[type="time"],
+        #edit-izin-form button {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #edit-izin-form button[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #edit-izin-form button[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        #edit-izin-form button[type="button"] {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #edit-izin-form button[type="button"]:hover {
+            background-color: #c82333;
+        }
+
+        #edit-izin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Atur warna latar belakang dengan opasitas */
+            z-index: 9998; /* Atur z-index yang lebih rendah daripada form edit */
+        }
+    </style>
+</head>
+<body>
+    <div class="background-img">
+        <div class="izin-section">
+            <form id="izin-form">
+                <h2>Surat Izin</h2>
+                <h2>PT.Combiphar</h2>
+                <input type="text" id="name" placeholder="Name" required autocomplete="name">
+                <input type="text" id="department" placeholder="Department" required autocomplete="organization">
+                <input type="text" id="purpose" placeholder="Purpose" required autocomplete="off">
+                <input type="text" id="approved_by" placeholder="Approved By" required autocomplete="name">
+                <input type="date" id="date" required autocomplete="off">
+                <input type="time" id="timeIn" placeholder="Time In" required autocomplete="off">
+                <input type="time" id="timeOut" placeholder="Time Out" autocomplete="off">
+                <input type="submit" value="Book Izin">
+            </form>
+            <button id="view-history-btn">View History</button>
+        </div>
+    </div>
+    <div id="izin-history" style="display: none;">
+        <h3>Izin History</h3>
+        <table id="history-table">
+            <thead>
+                <tr>
+                    <th>Izin ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Purpose</th>
+                    <th>Approved By</th>
+                    <th>Date</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body">
+                <!-- Izin history rows will be dynamically added here -->
+            </tbody>
+        </table>
+        <button onclick="exportToExcel('history-table')">Export Table Data To Excel File</button>
+    </div>
+    <div id="edit-izin-form" style="display: none;">
+        <h3>Edit Izin</h3>
+        <form id="edit-izin-form-inner">
+            <input type="hidden" id="edit-izin-id">
+            <input type="text" id="edit-name" placeholder="Name" required>
+            <input type="text" id="edit-department" placeholder="Department" required>
+            <input type="text" id="edit-purpose" placeholder="Purpose" required>
+            <input type="text" id="edit-approved" placeholder="Approved By" required>
+            <input type="date" id="edit-date" required>
+            <input type="time" id="edit-time-in" placeholder="Time In" required>
+            <input type="time" id="edit-time-out" placeholder="Time Out" required>
+            <button type="button" id="edit-izin-cancel">Cancel</button>
+            <button type="submit" id="edit-izin-submit">Save Changes</button>
+        </form>
+    </div>
+    <div id="edit-izin-overlay" style="display: none;"></div>
+    <script>
+        let historyVisible = false;
+    
+        function formatTime(timeString) {
+            // Split timeString to get hours and minutes
+            const [hours, minutes] = timeString.split(':').map(Number);
+
+            // Check if hours and minutes are valid
+            if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+                return "Invalid Time";
+            }
+
+            // Pad hours and minutes with leading zeros if needed
+            const formattedHours = hours < 10 ? '0' + hours : hours;
+            const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+
+            // Return formatted time string
+            return formattedHours + ':' + formattedMinutes;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options); // Format tanggal dengan tahun, bulan, dan tanggal
+        }
+
+        async function getIzin() {
+            const response = await fetch('http://localhost:3000/api/izin');
+            if (!response.ok) {
+                throw new Error('Failed to fetch Izin data');
+            }
+            const data = await response.json();
+            return data.data;
+        }
+        
+        async function displayIzin() {
+            const data = await getIzin();
+            const tableBody = document.getElementById("history-table-body");
+            tableBody.innerHTML = ''; // Mengosongkan isi tabel sebelum menambahkan data baru
+
+            data.forEach((izin, index) => {
+                const newRow = tableBody.insertRow();
+                newRow.insertCell().innerHTML = index + 1; // Menggunakan nomor urutan sebagai ID baru
+                newRow.insertCell().innerHTML = izin.name;
+                newRow.insertCell().innerHTML = izin.department;
+                newRow.insertCell().innerHTML = izin.purpose;
+                newRow.insertCell().innerHTML = izin.approved_by;
+                newRow.insertCell().innerHTML = formatDate(izin.date);
+                newRow.insertCell().innerHTML = formatTime(izin.time_in);
+                newRow.insertCell().innerHTML = formatTime(izin.time_out);
+                const actionCell = newRow.insertCell();
+                actionCell.innerHTML = `<button class="edit-btn" onclick="editIzin('${izin.izin_id}')">Edit</button>`;
+                actionCell.innerHTML += `<button class="delete-btn" onclick="deleteIzin('${izin.izin_id}')">Delete</button>`;
+            });
+        }
+
+        function exportToExcel(tableID, filename = '') {
+            var tableSelect = document.getElementById(tableID);
+
+            // Membuat workbook dan worksheet dari data HTML menggunakan pustaka xlsx
+            var wb = XLSX.utils.table_to_book(tableSelect, { sheet: "Sheet1" });
+
+            // Mengonversi workbook ke array buffer
+            var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+            // Membuat blob dari array buffer
+            var blob = new Blob([wbout], { type: 'application/octet-stream' });
+
+            // Membuat URL untuk blob
+            var url = URL.createObjectURL(blob);
+
+            // Membuat link untuk mengunduh file
+            var downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = filename || 'export_excel_data.xlsx';
+
+            // Menambahkan link ke dokumen
+            document.body.appendChild(downloadLink);
+
+            // Klik link untuk mengunduh file
+            downloadLink.click();
+
+            // Hapus link setelah selesai
+            setTimeout(function () {
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(url);
+            }, 0);
+        }
+    
+        async function deleteIzin(izinId) {
+            // Check if izinId is empty
+            if (!izinId) {
+                alert("Izin ID cannot be empty.");
+                return;
+            }
+    
+            try {
+                const response = await fetch(`http://localhost:3000/api/izin/${izinId}`, {
+                    method: 'DELETE',
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to delete Izin');
+                }
+                alert("Izin with ID " + izinId + " has been deleted successfully.");
+                // Update display after deletion
+                await displayIzin();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to delete Izin');
+            }
+        }
+    
+    
+        async function editIzin(izinId) {
+            // Check if izinId is empty
+            if (!izinId) {
+                alert("Izin ID cannot be empty.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/izin/${izinId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch Izin data');
+                }
+                const data = await response.json();
+                const izin = data.data;
+
+                // Populate edit form with fetched Izin data
+                document.getElementById("edit-izin-id").value = izin.izin_id;
+                document.getElementById("edit-name").value = izin.name;
+                document.getElementById("edit-department").value = izin.department;
+                document.getElementById("edit-purpose").value = izin.purpose;
+                document.getElementById("edit-approved").value = izin.approved_by;
+                document.getElementById("edit-date").value = izin.date;
+                document.getElementById("edit-time-in").value = izin.time_in;
+                document.getElementById("edit-time-out").value = izin.time_out;
+
+                // Show edit form
+                
+                document.getElementById("edit-izin-form").style.display = "block";
+                document.getElementById("edit-izin-overlay").style.display = "block";
+            } catch (error) {
+                console.error(error);
+                alert('Failed to fetch Izin data for editing');
+            }
+        }
+
+        // Tambahkan event listener untuk tombol cancel
+        document.getElementById("edit-izin-cancel").addEventListener("click", function () {
+            // Sembunyikan formulir ketika tombol cancel ditekan
+            hideEditForm();
+        });
+
+        // Tambahkan event listener untuk menutup formulir ketika tombol "esc" ditekan
+        document.addEventListener("keydown", function(event) {
+            // Periksa apakah tombol yang ditekan adalah tombol "esc" dengan kode 27
+            if (event.key === "Escape" || event.keyCode === 27) {
+                // Sembunyikan formulir ketika tombol "esc" ditekan
+                hideEditForm();
+            }
+        });
+
+        // Tambahkan event listener untuk menutup formulir ketika mengklik di luar area formulir
+        document.addEventListener("click", function(event) {
+            // Periksa apakah elemen yang diklik bukan bagian dari formulir
+            if (!event.target.closest("#edit-izin-form")) {
+                // Sembunyikan formulir jika klik dilakukan di luar area formulir
+                hideEditForm();
+            }
+        });
+
+        // Fungsi untuk menyembunyikan formulir
+        function hideEditForm() {
+            document.getElementById("edit-izin-form").style.display = "none";
+            document.getElementById("edit-izin-overlay").style.display = "none";
+        }
+
+        document.getElementById("edit-izin-form-inner").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            // Get data from edit form
+            const izinId = document.getElementById("edit-izin-id").value;
+            const updatedIzin = {
+                name: document.getElementById("edit-name").value,
+                department: document.getElementById("edit-department").value,
+                purpose: document.getElementById("edit-purpose").value,
+                approved_by: document.getElementById("approved_by").value,
+                date: document.getElementById("edit-date").value,
+                time_in: document.getElementById("edit-time-in").value,
+                time_out: document.getElementById("edit-time-out").value
+            };
+
+            // Send updated data to server
+            try {
+                const response = await fetch(`http://localhost:3000/api/izin/${izinId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedIzin)
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to update Izin');
+                }
+                // Hide edit form
+                document.getElementById("edit-izin-form").style.display = "none";
+                alert('Izin successfully updated');
+                // Reload the page after successful update
+                location.reload();
+            } catch (error) {
+                console.error(error);
+                alert('Failed to update Izin');
+            }
+        });
+
+        document.getElementById("izin-form").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            // Get user input
+            const name = document.getElementById("name").value;
+            const department = document.getElementById("department").value;
+            const purpose = document.getElementById("purpose").value;
+            const approved = document.getElementById("approved_by").value;
+            const date = document.getElementById("date").value;
+            const timeIn = document.getElementById("timeIn").value;
+            const timeOut = document.getElementById("timeOut").value;
+
+            // POST Data to server
+            try {
+                const response = await fetch('http://localhost:3000/api/izin', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        department: department,
+                        purpose: purpose,
+                        approved_by: approved,
+                        date: date,
+                        time_in: timeIn,
+                        time_out: timeOut
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to create Izin');
+                }
+                const data = await response.json();
+                const izinId = data.id; // Menggunakan ID Izin yang dikirimkan dari server
+                alert("Izin with ID " + izinId + " has been booked successfully.");
+                document.getElementById("izin-form").reset();
+                // Reload the page after successful addition
+                location.reload();
+                } catch (error) {
+                console.error(error);
+                alert('Failed to create Izin');
+                }
+
+            });
+
+        document.getElementById("view-history-btn").addEventListener("click", function () {
+            if (!historyVisible) {
+                document.getElementById("izin-history").style.display = "block";
+                // Tambahkan kode untuk menampilkan Izin history
+                displayIzin();
+                historyVisible = true;
+            } else {
+                document.getElementById("izin-history").style.display = "none";
+                historyVisible = false;
+            }
+        });
+
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
+</body>
+
+</html>
+
